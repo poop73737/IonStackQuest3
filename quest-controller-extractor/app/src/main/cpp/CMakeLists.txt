@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(controller_probe LANGUAGES CXX)
+find_package(OpenXR REQUIRED CONFIG)
+add_library(controller_probe SHARED native.cpp)
+target_compile_features(controller_probe PRIVATE cxx_std_17)
+target_link_libraries(controller_probe PRIVATE OpenXR::openxr_loader EGL GLESv3 log android)
