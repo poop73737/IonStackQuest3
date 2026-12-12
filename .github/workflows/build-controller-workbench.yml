@@ -1,0 +1,29 @@
+name: Build Windows Controller Workbench
+on:
+  push:
+    branches: [windows-controller-workbench]
+    paths:
+      - 'controller-workbench/**'
+      - '.github/workflows/build-controller-workbench.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install packaging tools
+        run: python -m pip install --upgrade pip pyinstaller zstandard
+      - name: Build desktop executable
+        working-directory: controller-workbench
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name ControllerWorkbench --collect-all zstandard app.py
+      - name: Package executable
+        shell: pwsh
+        run: Compress-Archive -Path controller-workbench/dist/ControllerWorkbench.exe -DestinationPath controller-workbench/ControllerWorkbench-Windows.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ControllerWorkbench-Windows
+          path: controller-workbench/ControllerWorkbench-Windows.zip
+          if-no-files-found: error
